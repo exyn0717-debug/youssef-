@@ -163,3 +163,19 @@ dialog{width:min(560px,calc(100vw - 32px));max-height:88vh;padding:0;border:1px 
 .quiz-top .content-lang{font-size:.76rem;padding:5px 10px}
 .answer-box[dir="rtl"]{text-align:right}
 @media(max-width:640px){.content-lang span.lbl{display:none}}
+
+/* ---------- المساعد الذكي (assistant.js) ---------- */
+body:has(.ait-page) .assistant-fab{display:none}
+.ait-setup{max-width:720px;margin:0 auto;padding:28px;display:grid;gap:18px}.ait-setup h2{margin:0}
+.ait-providers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ait-provider{display:grid;gap:6px;padding:16px;text-align:start;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-2)}.ait-provider small{color:var(--muted)}.ait-provider.active{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.ait-steps{display:grid;gap:12px;margin:0;padding-inline-start:22px}.ait-steps li::marker{color:var(--brand);font-weight:800}
+.ait-check{display:flex;align-items:flex-start;gap:9px;margin-bottom:18px;font-size:.84rem}.ait-check input{margin-top:6px;accent-color:var(--brand)}.ait-form-error{margin:14px 0 0;color:var(--danger);font-weight:700}
+.ait-head{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:16px 20px;border-bottom:1px solid var(--line)}.ait-head label{display:grid;gap:4px;min-width:0}.ait-head select{text-overflow:ellipsis}
+.ait-context{grid-column:1/-1;display:flex;gap:8px;margin:0}.ait-context .icon{width:15px;height:15px;margin-top:3px}.ait-context b{color:var(--ink);font-weight:700}
+.ait-page .ai-bubble{min-width:0}.ait-page .ai-bubble :is(p,li,h1,h2,h3,h4,blockquote,th,td){text-align:start}.ait-page .ai-bubble :is(h1,h2,h3,h4){margin:1em 0 .4em;font-size:1.02rem}.ait-page .ait-reply>:first-child{margin-top:0}.ait-page .ai-bubble :is(ul,ol){margin:0 0 .6em;padding-inline-start:22px}.ait-page .ai-bubble table{display:block;overflow-x:auto}.ait-page .ai-bubble blockquote{margin:.6em 0;padding-inline-start:12px;border-inline-start:3px solid var(--line-strong)}
+.ait-page .katex{direction:ltr;unicode-bidi:isolate}.ait-page .katex-display{margin:.7em 0;padding:4px 0;overflow-x:auto;overflow-y:hidden}
+.ait-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.ait-meta .icon-btn{width:30px;height:30px}.ait-wait{display:inline-flex;align-items:center;gap:10px;color:var(--muted)}
+.ait-images,.ait-tray{display:flex;flex-wrap:wrap;gap:8px}.ait-images{margin-bottom:8px}.ait-images img{max-width:220px;max-height:220px;border-radius:10px}.ait-tray{padding:12px 20px 0}.ait-tray span{position:relative}.ait-tray img{height:64px;border-radius:8px;display:block}.ait-tray button{position:absolute;inset-block-start:-7px;inset-inline-end:-7px;display:grid;place-items:center;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface)}.ait-tray button .icon{width:13px;height:13px}
+.ait-buttons{display:flex;gap:8px;align-items:flex-end}.ait-buttons label{cursor:pointer}.ait-buttons label:focus-within{outline:3px solid var(--brand);outline-offset:2px}.ait-buttons input,.ait-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ait-error-actions{margin-top:10px}.ait-error-actions:empty{display:none}
+@media(min-width:981px){.ait-page .ai-layout{height:max(560px,calc(100dvh - 265px));min-height:0}.ait-page .ai-messages{min-height:0;max-height:none}.ait-page .ai-chat,.ait-page .ai-sidebar{min-height:0}}
+@media(max-width:760px){.ait-providers{grid-template-columns:1fr}.ait-setup{padding:20px}.ait-head{padding:14px;gap:10px}.ait-page .ai-messages{padding:16px 14px;max-height:none}.ait-page .ai-sidebar{max-height:190px}.ait-buttons .btn.primary,.ait-buttons button{flex:1}}
