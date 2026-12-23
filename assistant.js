@@ -103,7 +103,7 @@ function notesText(content){
   return [...cards,...steps].filter(Boolean).join('\n\n');
 }
 function questionsText(id){
-  return seed.questions.filter(q=>q.lecture_id===id&&q.published).map((q,n)=>{
+  return seed.questions.filter(q=>inLecture(q,id)&&q.published).map((q,n)=>{
     const letter=k=>String.fromCharCode(65+k);
     return [`${n+1}. ${plain(q.prompt)}`,...q.options.map((o,k)=>`${letter(k)}) ${plain(o)}`),`Answer: ${letter(Number(q.correct)||0)}`,q.explanation?`Why: ${plain(q.explanation)}`:''].filter(Boolean).join('\n');
   }).join('\n\n');

@@ -7,7 +7,7 @@
 <meta name="description" content="ENG YOUSSEF — واجهة موحّدة لأي محاضرة: ملخص، طبقات/محتويات، شرح خطوة بخطوة، اختبار قصير، وملفات أصلية.">
 <title>ENG YOUSSEF | واجهة المحاضرة</title>
 <link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="app.css?v=3.10.0">
+<link rel="stylesheet" href="app.css?v=3.11.0">
 <script src="vendor/purify.min.js" defer></script>
 <style>
 /* ------------------------------------------------------------------
@@ -201,6 +201,8 @@ html[data-appearance="classic"] .lp-btn.primary{background:var(--navy);border-co
 .lp-card figcaption,.lp-contents,.lp-layer h4,.lp-layer .detail,.lp-stage h3,.lp-stage p,.lp-example,
 .lp-quiz-body h3,.lp-opt,.lp-feedback,.lp-file-row h3,.lp-file-row p,.lp-score-view p{direction:rtl;text-align:right}
 
+.lp-quiz-body h3[dir=ltr],.lp-opt[dir=ltr],.lp-card .essay-list li{direction:ltr;text-align:left}.lp-card .essay-list li{color:var(--ink)}#essay .lp-actions{margin-top:18px}
+
 /* CSE013 material is English even when the interface is Arabic — keep it LTR */
 body.lp-en-mat .lp-select,body.lp-en-mat .lp-hero h1,body.lp-en-mat .lp-hero p.lp-lead,
 body.lp-en-mat .lp-tag,body.lp-en-mat .lp-card h3,body.lp-en-mat .lp-card p,
@@ -287,14 +289,14 @@ const UI={
  ar:{
   docTitle:'واجهة المحاضرة', uni:'جامعة الملك سلمان الدولية', langBtn:'English',
   navSummary:'الملخص', navAtmos:'طبقات الغلاف الجوي', navContents:'محتويات المحاضرة',
-  navExplain:'الشرح', navQuiz:'الاختبار', navFiles:'الملفات والملاحظات',
+  navExplain:'الشرح', navQuiz:'الاختبار', navEssay:'المقالي', navFiles:'الملفات والملاحظات',
   navInteractive:'الشرح التفاعلي', intK:'INTERACTIVE', intH2:'شرح تفاعلي بالصور',
   intP:'خطوات بالصور، بطاقات اضغط للكشف، وأسئلة قصيرة — كل النصوص من ملفات PDF الأصلية بلغتها.',
   intEmpty:'لا يوجد شرح تفاعلي لهذه المحاضرة بعد.', intPrev:'السابق', intNext:'التالي',
   intReveal:'اضغط للكشف', intQuiz:'اختبر فهمك', intCorrect:'إجابة صحيحة', intWrong:'ليست الإجابة',
   intStep:(a,b)=>`الخطوة ${a} من ${b}`,
   pickLabel:'اختر محاضرة', noData:'لا توجد محاضرات منشورة.',
-  askTutor:'اسأل المساعد عن المحاضرة', openPlatform:'افتح في المنصة', start:'ابدأ الملخص', fullSummary:'الملخص الكامل للمادة',
+  askTutor:'اسأل المساعد عن المحاضرة', openPlatform:'افتح في المنصة', start:'ابدأ الملخص', startQuiz:'ابدأ الأسئلة', fullSummary:'الملخص الكامل للمادة',
   note:'واجهة الصفحة مترجمة عربي/إنجليزي — محتوى المواد معروض بلغته الأصلية بدون ترجمة',
   statCards:'بطاقة ملخص', statSteps:'خطوة شرح', statQuestions:'سؤال تدريب', statFiles:'ملف أصلي',
   kindLecture:'محاضرة', kindAssignment:'تكليف', kindLab:'تجربة', kindTutorial:'ورقة مسائل',
@@ -306,6 +308,7 @@ const UI={
   expK:'شرح تفاعلي', expH2:'خطوة بخطوة', expP:'تنقّل بين خطوات الشرح بالأزرار، بدلًا من فيديو مباشر.',
   expTitle:'شرح المحاضرة', expEmpty:'لا يوجد شرح تفاعلي مكتوب لهذه المحاضرة؛ الشرح الكامل داخل الملف الأصلي بالأسفل.',
   prev:'السابق', next:'التالي', done:'انتهى',
+  essK:'أسئلة مقالية', essH2:'الأسئلة المقالية', essP:'كما وردت في الملف، والملف لا يحتوي إجاباتها.', essTutor:'حلّها مع المساعد',
   quizK:'اختبار قصير', quizH2:'اختبر فهمك للمحاضرة', quizP:'أسئلة مرتبطة بهذه المحاضرة، مع التصحيح والشرح من المحتوى الأصلي.',
   quizEmpty:'لا توجد أسئلة منشورة لهذه المحاضرة في بنك الأسئلة.',
   quizOf:(a,b)=>`سؤال ${a} من ${b}`, quizScore:s=>`النتيجة: ${s}`, quizDone:'انتهى الاختبار',
@@ -331,9 +334,9 @@ const UI={
  en:{
   docTitle:'Lecture page', uni:'King Salman International University', langBtn:'العربية',
   navSummary:'Summary', navAtmos:'Atmosphere layers', navContents:'Lecture contents',
-  navExplain:'Walkthrough', navQuiz:'Quiz', navFiles:'Files & notes',
+  navExplain:'Walkthrough', navQuiz:'Quiz', navEssay:'Essay', navFiles:'Files & notes',
   pickLabel:'Choose a lecture', noData:'No published lectures.',
-  askTutor:'Ask the tutor about this', openPlatform:'Open in platform', start:'Start summary', fullSummary:'Complete subject summary',
+  askTutor:'Ask the tutor about this', openPlatform:'Open in platform', start:'Start summary', startQuiz:'Start questions', fullSummary:'Complete subject summary',
   note:'The interface is available in Arabic and English — course content stays in its original language, with no translation',
   statCards:'summary cards', statSteps:'walkthrough steps', statQuestions:'practice questions', statFiles:'original files',
   kindLecture:'Lecture', kindAssignment:'Assignment', kindLab:'Experiment', kindTutorial:'Problem sheet',
@@ -345,6 +348,7 @@ const UI={
   expK:'INTERACTIVE WALKTHROUGH', expH2:'Step by step', expP:'Move between steps with the buttons instead of a direct video.',
   expTitle:'Lecture walkthrough', expEmpty:'No interactive walkthrough has been written for this lecture; the full explanation is in the original file below.',
   prev:'Previous', next:'Next', done:'Done',
+  essK:'ESSAY', essH2:'Essay questions', essP:'As they appear in the file, which does not include answers.', essTutor:'Work through them with the tutor',
   quizK:'SHORT QUIZ', quizH2:'Test your understanding', quizP:'Questions linked to this lecture, with grading and feedback from the original content.',
   quizEmpty:'No published questions are linked to this lecture yet.',
   navInteractive:'Interactive', intK:'INTERACTIVE', intH2:'Interactive illustrated explanation',
@@ -418,7 +422,7 @@ function applyChrome(){
 
 /* --------------------------- قراءة بيانات المنصة --------------------------- */
 async function loadData(){
- const res=await fetch('index.html?v=3.10.0',{cache:'force-cache'});
+ const res=await fetch('index.html?v=3.11.0',{cache:'force-cache'});
  if(!res.ok)throw new Error('HTTP '+res.status);
  const text=await res.text();
  const m=text.match(/<script id="method-data" type="application\/json">([\s\S]*?)<\/script>/);
@@ -427,7 +431,7 @@ async function loadData(){
  if(!d||!Array.isArray(d.lectures))throw new Error('bad data');
  /* محتوى المحاضرات صار ملفًا منفصلًا يُحمَّل عند الطلب (كان مدمجًا داخل index.html) */
  try{
-  const cRes=await fetch('content/lecture-content.json',{cache:'force-cache'});
+  const cRes=await fetch('content/lecture-content.json?v=3.11.0',{cache:'force-cache'});
   if(cRes.ok){const map=await cRes.json();
    d.lectures=d.lectures.map(l=>({...l,content:l.content||map[l.id]||null}));}
  }catch(e){/* يبقى المحتوى المدمج إن وُجد */ }
@@ -455,7 +459,7 @@ function englishFlat(v){if(!Array.isArray(v))return [];const out=[],seen=new Set
 function origArr(v){const base=Array.isArray(v)?(v[0]||[]):[];return englishMaterial(activeLecture()?.subject_id)?englishFlat(v):base;}
 function contentsData(){const c=activeLecture().content?.contents;if(!Array.isArray(c))return null;const base=(c[0]&&typeof c[0]==='object'&&Array.isArray(c[0].items)&&c[0].items.length)?c[0]:null;if(!englishMaterial(activeLecture().subject_id))return base;const pick=c.find(x=>x&&typeof x==='object'&&Array.isArray(x.items)&&x.items.length&&x.items.every(v=>!hasAr(v)));return pick||base;}
 function activeLecture(){return DATA.lectures.find(l=>l.id===activeId)||DATA.lectures[0];}
-function lectureQuestions(){return DATA.questions.filter(q=>q.lecture_id===activeId&&q.published!==false);}
+function lectureQuestions(){return DATA.questions.filter(q=>(q.lecture_id===activeId||(q.also_in||[]).includes(activeId))&&q.published!==false);}
 /* content language: '' follows the subject default, 'ar' forces the Arabic version */
 let contentLang='';
 try{contentLang=sessionStorage.getItem('method.contentLang')||'';}catch{}
@@ -467,7 +471,9 @@ const qHasAr=q=>!!q&&(!!arText(q)||arOpts(q).length>0);
 const useAr=q=>contentLang==='ar'&&qHasAr(q);
 /* سؤال عربي الأصل مع ترجمة إنجليزية مخزّنة في *_en: عند طلب «en» نعرضها */
 const enShown=q=>!!q&&contentLang==='en'&&!!q.prompt_en&&isArabicText(q.prompt||'');
-const qDirAttr=q=>useAr(q)?' dir="rtl" lang="ar"':enShown(q)?' dir="ltr" lang="en"':enAttr(q.subject_id);
+/* سؤال نصه الأصلي إنجليزي (مثل بنوك ESD217) يُعرض من اليسار */
+const enBase=q=>!!q&&!isArabicText(q.prompt||'')&&/[a-z]/i.test(q.prompt||'');
+const qDirAttr=q=>useAr(q)?' dir="rtl" lang="ar"':enShown(q)||(enBase(q)&&!englishMaterial(q.subject_id))?' dir="ltr" lang="en"':enAttr(q.subject_id);
 function qText(q,base){if(!q)return '';if(useAr(q)){const a=arText(q,base);if(a)return a;}if(enShown(q)&&q[base+'_en'])return q[base+'_en'];return (englishMaterial(q.subject_id)&&q[base+'_en'])||q[base]||'';}
 function qOptions(q){const base=(englishMaterial(q.subject_id)&&Array.isArray(q.options_en)&&q.options_en.length)?q.options_en:(Array.isArray(q.options)?q.options:[]);
   if(!q)return Array.isArray(base)?base:[];
@@ -493,7 +499,7 @@ function buildSelect(){
  sel.innerHTML=groups.map(g=>`<optgroup label="${h(field(g.s,'name')||g.s.code)} (${h(g.s.code)})">${g.ls.map(l=>`<option value="${h(l.id)}"${l.id===activeId?' selected':''}>${h(field(l,'title'))}</option>`).join('')}</optgroup>`).join('')||`<option>${h(u('noData'))}</option>`;
 }
 function renderNav(){
- const links=[['summary',u('navSummary')],['explore',hasAtmos()?u('navAtmos'):u('navContents')],['explainer',u('navExplain')],...(interactiveModules().length?[['interactive',u('navInteractive')]]:[]),['quiz',u('navQuiz')],['resources',u('navFiles')]];
+ const links=[['summary',u('navSummary')],['explore',hasAtmos()?u('navAtmos'):u('navContents')],['explainer',u('navExplain')],...(interactiveModules().length?[['interactive',u('navInteractive')]]:[]),['quiz',u('navQuiz')],...(essayItems().length?[['essay',u('navEssay')]]:[]),['resources',u('navFiles')]];
  $('#lpLinks').innerHTML=links.map(([id,label])=>`<a href="#${id}">${h(label)}</a>`).join('');
 }
 function atmosSvg(){
@@ -518,7 +524,7 @@ function renderHero(){
    <p class="lp-lead"${enAttr(l.subject_id)}>${h(field(l,'description')||field(s,'description'))}</p>
    <div class="lp-hero-note"><span>◈</span><span>${h(u('note'))}</span></div>
    <div class="lp-actions">
-     <a class="lp-btn primary" href="#summary">${h(u('start'))}</a>
+     ${!cards.length&&qs.length?`<a class="lp-btn primary" href="#quiz">${h(u('startQuiz'))}</a>`:`<a class="lp-btn primary" href="#summary">${h(u('start'))}</a>`}
      <a class="lp-btn ghost" href="index.html#/assistant?lecture=${h(l.id)}">${h(u('askTutor'))}</a>
      <a class="lp-btn ghost" href="index.html#/lecture/${h(l.id)}">${h(u('openPlatform'))}</a>
      ${subjectOf(l).full_summary_md?`<a class="lp-btn ghost" href="index.html#/subject/${h(l.subject_id)}?tab=fullsummary">${h(u('fullSummary'))}</a>`:''}
@@ -591,6 +597,15 @@ function renderExplainer(){
    </div>
  </div></section>`;
 }
+function essayItems(){return activeLecture().content?.essay||[];}
+function renderEssay(){
+ const items=essayItems();if(!items.length)return '';
+ return `<section class="lp-section" id="essay"><div class="lp-wrap">
+   <div class="lp-head"><div class="k">${h(u('essK'))}</div><h2>${h(u('essH2'))}</h2><p>${h(u('essP'))}</p></div>
+   <div class="card lp-card"><ol class="essay-list" dir="ltr" lang="en">${items.map(v=>`<li>${h(v)}</li>`).join('')}</ol></div>
+   <div class="lp-actions"><a class="lp-btn" href="index.html#/assistant?lecture=${h(activeId)}">${h(u('essTutor'))}</a></div>
+ </div></section>`;
+}
 function currentQuiz(){const qs=lectureQuestions();return quizAll?qs:qs.slice(0,QUIZ_LIMIT);}
 function correctOf(q){return Number(q.correct)||0;}
 function quizScore(qs){return qs.reduce((n,q,i)=>n+(picks[i]!==undefined&&Number(picks[i])===correctOf(q)?1:0),0);}
@@ -610,7 +625,7 @@ function renderQuiz(){
   const q=qs[qi],opts=qOptions(q),correct=correctOf(q),picked=picks[qi],done=picked!==undefined;
   const optHtml=opts.map((o,i)=>{
    const cls=done?(i===correct?' correct':i===picked?' wrong':''):'';
-   return `<button class="lp-opt${cls}" type="button"${useAr(q)?' dir="rtl" lang="ar"':enAttr(q.subject_id)} data-action="opt" data-i="${i}"${done?' disabled':''}>${h(o)}</button>`;
+   return `<button class="lp-opt${cls}" type="button"${qDirAttr(q)} data-action="opt" data-i="${i}"${done?' disabled':''}>${h(o)}</button>`;
   }).join('');
   const fb=done?`<div class="lp-feedback ${Number(picked)===correct?'ok':'bad'}" id="lpFeedback">${h((Number(picked)===correct?u('quizCorrect'):u('quizWrong'))+(qText(q,'explanation')||u('quizNoFeedback')))}</div>`:`<div class="lp-feedback" id="lpFeedback" hidden></div>`;
   inner=`<div class="lp-quiz-body"><h3${qDirAttr(q)}>${h(qText(q,'prompt'))}</h3><div id="optsBox">${optHtml}</div>${fb}</div>
@@ -696,7 +711,7 @@ function renderResources(){
 function renderAll(){
  const l=activeLecture();
  applyChrome();buildSelect();renderNav();
- $('#lpMain').innerHTML=renderHero()+renderSummary()+renderExplore()+renderExplainer()+renderInteractive()+renderQuiz()+renderResources();
+ $('#lpMain').innerHTML=renderHero()+renderSummary()+renderExplore()+renderExplainer()+renderInteractive()+renderQuiz()+renderEssay()+renderResources();
  const ta=$('#lpNotes');if(ta){const st=readLocal();ta.value=(st.notes&&typeof st.notes['lecture:'+l.id]==='string')?st.notes['lecture:'+l.id]:'';}
  const url=new URL(location.href);if(url.searchParams.get('lecture')!==l.id){url.searchParams.set('lecture',l.id);try{history.replaceState(null,'',url);}catch{}}
 }
