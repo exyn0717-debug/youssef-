@@ -393,7 +393,12 @@ let intStep={},intQuiz={};
 let layerIdx=0, stepIdx=0, qi=0, picks=[], quizAll=false;
 const QUIZ_LIMIT=10;
 const STORE='method.v2.local', THEME_KEY='eng-youssef.theme.v1', APPEARANCE_KEY='lp.appearance.v1';
-function readLocal(){try{const x=JSON.parse(localStorage.getItem(STORE)||'{}');return x&&typeof x==='object'?x:{};}catch{return {};}}
+/* محاضرات دُمجت في غيرها (نفس القائمة في app.js) */
+const MOVED_LECTURES={'esd217-november-bank':'esd217-final-bank'};
+const movedId=id=>MOVED_LECTURES[id]||id;
+function readLocal(){try{const x=JSON.parse(localStorage.getItem(STORE)||'{}');if(!x||typeof x!=='object')return {};
+ for(const [from,to] of Object.entries(MOVED_LECTURES)){const old=x.notes?.['lecture:'+from];if(typeof old!=='string')continue;delete x.notes['lecture:'+from];if(old.trim())x.notes['lecture:'+to]=[x.notes['lecture:'+to],old].filter(Boolean).join('\n\n');}
+ return x;}catch{return {};}}
 function writeLocal(x){try{localStorage.setItem(STORE,JSON.stringify(x));}catch{}}
 try{const st=readLocal();if(st.lang==='en')lang='en';}catch{}
 try{if(localStorage.getItem(THEME_KEY)==='light')theme='light';}catch{}
@@ -459,7 +464,7 @@ function englishFlat(v){if(!Array.isArray(v))return [];const out=[],seen=new Set
 function origArr(v){const base=Array.isArray(v)?(v[0]||[]):[];return englishMaterial(activeLecture()?.subject_id)?englishFlat(v):base;}
 function contentsData(){const c=activeLecture().content?.contents;if(!Array.isArray(c))return null;const base=(c[0]&&typeof c[0]==='object'&&Array.isArray(c[0].items)&&c[0].items.length)?c[0]:null;if(!englishMaterial(activeLecture().subject_id))return base;const pick=c.find(x=>x&&typeof x==='object'&&Array.isArray(x.items)&&x.items.length&&x.items.every(v=>!hasAr(v)));return pick||base;}
 function activeLecture(){return DATA.lectures.find(l=>l.id===activeId)||DATA.lectures[0];}
-function lectureQuestions(){return DATA.questions.filter(q=>(q.lecture_id===activeId||(q.also_in||[]).includes(activeId))&&q.published!==false);}
+function lectureQuestions(){return DATA.questions.filter(q=>q.lecture_id===activeId&&q.published!==false);}
 /* content language: '' follows the subject default, 'ar' forces the Arabic version */
 let contentLang='';
 try{contentLang=sessionStorage.getItem('method.contentLang')||'';}catch{}
@@ -719,6 +724,7 @@ function renderAll(){
 /* ------------------------------ التفاعل ------------------------------ */
 function resetInteractive(){layerIdx=0;stepIdx=0;qi=0;picks=[];quizAll=false;intStep={};intQuiz={};}
 function setLecture(id){
+ id=movedId(id);
  if(!DATA.lectures.some(l=>l.id===id))return;
  activeId=id;resetInteractive();renderAll();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -764,7 +770,7 @@ window.addEventListener('popstate',()=>{if(!DATA)return;const id=new URLSearchPa
   $('#lpMain').innerHTML=`<div class="lp-boot card"><h1>${h(u('loadErrTitle'))}</h1><p>${h(u('loadErrBody'))}</p><p><code>${h(u('bootHint'))}</code></p><p><a class="lp-btn primary" href="index.html">ENG YOUSSEF</a></p></div>`;
   return;
  }
- const wanted=new URLSearchParams(location.search).get('lecture');
+ const wanted=movedId(new URLSearchParams(location.search).get('lecture'));
  activeId=DATA.lectures.some(l=>l.id===wanted)?wanted:(DATA.lectures.find(l=>l.id==='esd217-concept')||DATA.lectures[0]).id;
  renderAll();
 })();

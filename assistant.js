@@ -49,7 +49,7 @@ function load(){
   st.prefs={provider:PROVIDERS[prefs.provider]?prefs.provider:'gemini',models:{...prefs.models}};
   st.keys={...readJSON(localStorage,KEYS_KEY,{}),...readJSON(sessionStorage,KEYS_KEY,{})};
   const chats=readJSON(localStorage,CHATS_KEY,[]);
-  st.chats=Array.isArray(chats)?chats.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)):[];
+  st.chats=Array.isArray(chats)?chats.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).map(c=>({...c,lecture_id:movedId(c.lecture_id)})):[];
 }
 function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify(st.prefs));}catch{}}
 function saveKey(provider,key,remember){
@@ -103,7 +103,7 @@ function notesText(content){
   return [...cards,...steps].filter(Boolean).join('\n\n');
 }
 function questionsText(id){
-  return seed.questions.filter(q=>inLecture(q,id)&&q.published).map((q,n)=>{
+  return seed.questions.filter(q=>q.lecture_id===id&&q.published).map((q,n)=>{
     const letter=k=>String.fromCharCode(65+k);
     return [`${n+1}. ${plain(q.prompt)}`,...q.options.map((o,k)=>`${letter(k)}) ${plain(o)}`),`Answer: ${letter(Number(q.correct)||0)}`,q.explanation?`Why: ${plain(q.explanation)}`:''].filter(Boolean).join('\n');
   }).join('\n\n');
@@ -345,7 +345,7 @@ function page(){
 /* ‎#/assistant?lecture=<id>‎ يفتح محادثة جديدة على المحاضرة، ثم يُنظَّف الرابط كي لا يتكرر عند إعادة الرسم */
 function readHash(){
   const [path,query]=location.hash.split('?');if(path!=='#/assistant'||!query)return;
-  const id=new URLSearchParams(query).get('lecture');
+  const id=movedId(new URLSearchParams(query).get('lecture'));
   if(lectureById(id)){st.activeId=null;st.draftLecture=id;st.error=null;}
   history.replaceState(null,'','#/assistant');
 }
