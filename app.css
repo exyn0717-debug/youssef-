@@ -164,6 +164,8 @@ dialog{width:min(560px,calc(100vw - 32px));max-height:88vh;padding:0;border:1px 
 .answer-box[dir="rtl"]{text-align:right}
 @media(max-width:640px){.content-lang span.lbl{display:none}}
 
+.essay-list{margin:0;padding-inline-start:28px;text-align:start}.essay-list li{padding:7px 0;color:var(--ink);line-height:1.7}.essay-list li::marker{color:var(--brand);font-weight:700}
+
 /* ---------- المساعد الذكي (assistant.js) ---------- */
 body:has(.ait-page) .assistant-fab{display:none}
 .ait-setup{max-width:720px;margin:0 auto;padding:28px;display:grid;gap:18px}.ait-setup h2{margin:0}

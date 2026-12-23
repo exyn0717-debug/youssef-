@@ -49,7 +49,7 @@ function load(){
   st.prefs={provider:PROVIDERS[prefs.provider]?prefs.provider:'gemini',models:{...prefs.models}};
   st.keys={...readJSON(localStorage,KEYS_KEY,{}),...readJSON(sessionStorage,KEYS_KEY,{})};
   const chats=readJSON(localStorage,CHATS_KEY,[]);
-  st.chats=Array.isArray(chats)?chats.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)):[];
+  st.chats=Array.isArray(chats)?chats.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).map(c=>({...c,lecture_id:movedId(c.lecture_id)})):[];
 }
 function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify(st.prefs));}catch{}}
 function saveKey(provider,key,remember){
@@ -345,7 +345,7 @@ function page(){
 /* ‎#/assistant?lecture=<id>‎ يفتح محادثة جديدة على المحاضرة، ثم يُنظَّف الرابط كي لا يتكرر عند إعادة الرسم */
 function readHash(){
   const [path,query]=location.hash.split('?');if(path!=='#/assistant'||!query)return;
-  const id=new URLSearchParams(query).get('lecture');
+  const id=movedId(new URLSearchParams(query).get('lecture'));
   if(lectureById(id)){st.activeId=null;st.draftLecture=id;st.error=null;}
   history.replaceState(null,'','#/assistant');
 }
