@@ -7,7 +7,7 @@
 <meta name="description" content="ENG YOUSSEF — واجهة موحّدة لأي محاضرة: ملخص، طبقات/محتويات، شرح خطوة بخطوة، اختبار قصير، وملفات أصلية.">
 <title>ENG YOUSSEF | واجهة المحاضرة</title>
 <link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="app.css?v=3.11.0">
+<link rel="stylesheet" href="app.css?v=3.12.0">
 <script src="vendor/purify.min.js" defer></script>
 <style>
 /* ------------------------------------------------------------------
@@ -41,7 +41,7 @@ html[data-appearance="classic"],html[data-appearance="classic"].light{
 }
 html,body{margin:0;height:auto}
 body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
-section[id]{scroll-margin-top:96px}
+section[id]{scroll-margin-top:var(--lp-bar,96px)}
 .lp-wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 
 /* ---------- header ---------- */
@@ -308,6 +308,7 @@ const UI={
   expK:'شرح تفاعلي', expH2:'خطوة بخطوة', expP:'تنقّل بين خطوات الشرح بالأزرار، بدلًا من فيديو مباشر.',
   expTitle:'شرح المحاضرة', expEmpty:'لا يوجد شرح تفاعلي مكتوب لهذه المحاضرة؛ الشرح الكامل داخل الملف الأصلي بالأسفل.',
   prev:'السابق', next:'التالي', done:'انتهى',
+  navChapters:'الشباتر', chK:'تقسيم البنك', chH2:'اختر الشابتر', chWord:'شابتر', chAll:'كل الشباتر', chNext:'الشابتر التالي', chCount:n=>`${n} سؤالًا`, chPages:'ص', statChapters:'شابتر', statEssay:'سؤال مقالي',
   essK:'أسئلة مقالية', essH2:'الأسئلة المقالية', essP:'كما وردت في الملف، والملف لا يحتوي إجاباتها.', essTutor:'حلّها مع المساعد',
   quizK:'اختبار قصير', quizH2:'اختبر فهمك للمحاضرة', quizP:'أسئلة مرتبطة بهذه المحاضرة، مع التصحيح والشرح من المحتوى الأصلي.',
   quizEmpty:'لا توجد أسئلة منشورة لهذه المحاضرة في بنك الأسئلة.',
@@ -348,6 +349,7 @@ const UI={
   expK:'INTERACTIVE WALKTHROUGH', expH2:'Step by step', expP:'Move between steps with the buttons instead of a direct video.',
   expTitle:'Lecture walkthrough', expEmpty:'No interactive walkthrough has been written for this lecture; the full explanation is in the original file below.',
   prev:'Previous', next:'Next', done:'Done',
+  navChapters:'Chapters', chK:'BANK CHAPTERS', chH2:'Pick a chapter', chWord:'Chapter', chAll:'All chapters', chNext:'Next chapter', chCount:n=>`${n} questions`, chPages:'p.', statChapters:'chapters', statEssay:'essay questions',
   essK:'ESSAY', essH2:'Essay questions', essP:'As they appear in the file, which does not include answers.', essTutor:'Work through them with the tutor',
   quizK:'SHORT QUIZ', quizH2:'Test your understanding', quizP:'Questions linked to this lecture, with grading and feedback from the original content.',
   quizEmpty:'No published questions are linked to this lecture yet.',
@@ -391,6 +393,8 @@ const LAYERS=[
 let DATA=null, lang='ar', theme='dark', appearance='modern', activeId='';
 let intStep={},intQuiz={};
 let layerIdx=0, stepIdx=0, qi=0, picks=[], quizAll=false;
+/* الشابتر المختار (0 = كل الشباتر)، وإجابات كل شابتر محفوظة عند التنقل بينها */
+let chapter=0, chapterRuns={};
 const QUIZ_LIMIT=10;
 const STORE='method.v2.local', THEME_KEY='eng-youssef.theme.v1', APPEARANCE_KEY='lp.appearance.v1';
 /* محاضرات دُمجت في غيرها (نفس القائمة في app.js) */
@@ -427,7 +431,7 @@ function applyChrome(){
 
 /* --------------------------- قراءة بيانات المنصة --------------------------- */
 async function loadData(){
- const res=await fetch('index.html?v=3.11.0',{cache:'force-cache'});
+ const res=await fetch('index.html?v=3.12.0',{cache:'force-cache'});
  if(!res.ok)throw new Error('HTTP '+res.status);
  const text=await res.text();
  const m=text.match(/<script id="method-data" type="application\/json">([\s\S]*?)<\/script>/);
@@ -436,7 +440,7 @@ async function loadData(){
  if(!d||!Array.isArray(d.lectures))throw new Error('bad data');
  /* محتوى المحاضرات صار ملفًا منفصلًا يُحمَّل عند الطلب (كان مدمجًا داخل index.html) */
  try{
-  const cRes=await fetch('content/lecture-content.json?v=3.11.0',{cache:'force-cache'});
+  const cRes=await fetch('content/lecture-content.json?v=3.12.0',{cache:'force-cache'});
   if(cRes.ok){const map=await cRes.json();
    d.lectures=d.lectures.map(l=>({...l,content:l.content||map[l.id]||null}));}
  }catch(e){/* يبقى المحتوى المدمج إن وُجد */ }
@@ -504,7 +508,7 @@ function buildSelect(){
  sel.innerHTML=groups.map(g=>`<optgroup label="${h(field(g.s,'name')||g.s.code)} (${h(g.s.code)})">${g.ls.map(l=>`<option value="${h(l.id)}"${l.id===activeId?' selected':''}>${h(field(l,'title'))}</option>`).join('')}</optgroup>`).join('')||`<option>${h(u('noData'))}</option>`;
 }
 function renderNav(){
- const links=[['summary',u('navSummary')],['explore',hasAtmos()?u('navAtmos'):u('navContents')],['explainer',u('navExplain')],...(interactiveModules().length?[['interactive',u('navInteractive')]]:[]),['quiz',u('navQuiz')],...(essayItems().length?[['essay',u('navEssay')]]:[]),['resources',u('navFiles')]];
+ const links=[...(chapters().length?[['chapters',u('navChapters')]]:[['summary',u('navSummary')],['explore',hasAtmos()?u('navAtmos'):u('navContents')],['explainer',u('navExplain')]]),...(interactiveModules().length?[['interactive',u('navInteractive')]]:[]),['quiz',u('navQuiz')],...(essayItems().length?[['essay',u('navEssay')]]:[]),['resources',u('navFiles')]];
  $('#lpLinks').innerHTML=links.map(([id,label])=>`<a href="#${id}">${h(label)}</a>`).join('');
 }
 function atmosSvg(){
@@ -529,15 +533,13 @@ function renderHero(){
    <p class="lp-lead"${enAttr(l.subject_id)}>${h(field(l,'description')||field(s,'description'))}</p>
    <div class="lp-hero-note"><span>◈</span><span>${h(u('note'))}</span></div>
    <div class="lp-actions">
-     ${!cards.length&&qs.length?`<a class="lp-btn primary" href="#quiz">${h(u('startQuiz'))}</a>`:`<a class="lp-btn primary" href="#summary">${h(u('start'))}</a>`}
+     ${!cards.length&&qs.length?`<a class="lp-btn primary" href="#${chapters().length?'chapters':'quiz'}">${h(u('startQuiz'))}</a>`:`<a class="lp-btn primary" href="#summary">${h(u('start'))}</a>`}
      <a class="lp-btn ghost" href="index.html#/assistant?lecture=${h(l.id)}">${h(u('askTutor'))}</a>
      <a class="lp-btn ghost" href="index.html#/lecture/${h(l.id)}">${h(u('openPlatform'))}</a>
      ${subjectOf(l).full_summary_md?`<a class="lp-btn ghost" href="index.html#/subject/${h(l.subject_id)}?tab=fullsummary">${h(u('fullSummary'))}</a>`:''}
    </div>
    <div class="lp-meta">
-     <div><div class="num">${fmt(cards.length)}</div><div class="lbl">${h(u('statCards'))}</div></div>
-     <div><div class="num">${fmt(steps.length)}</div><div class="lbl">${h(u('statSteps'))}</div></div>
-     <div><div class="num">${fmt(qs.length)}</div><div class="lbl">${h(u('statQuestions'))}</div></div>
+     ${(chapters().length?[[chapters().length,'statChapters'],[qs.length,'statQuestions'],[essayItems().length,'statEssay']]:[[cards.length,'statCards'],[steps.length,'statSteps'],[qs.length,'statQuestions']]).map(([n,k])=>`<div><div class="num">${fmt(n)}</div><div class="lbl">${h(u(k))}</div></div>`).join('')}
      <div><div class="num">${fmt(files.length)}</div><div class="lbl">${h(u('statFiles'))}</div></div>
    </div>
  </div></section>`;
@@ -611,7 +613,19 @@ function renderEssay(){
    <div class="lp-actions"><a class="lp-btn" href="index.html#/assistant?lecture=${h(activeId)}">${h(u('essTutor'))}</a></div>
  </div></section>`;
 }
-function currentQuiz(){const qs=lectureQuestions();return quizAll?qs:qs.slice(0,QUIZ_LIMIT);}
+function chapters(){return activeLecture().chapters||[];}
+const chapterCount=n=>lectureQuestions().filter(q=>q.chapter===n).length;
+function renderChapters(){
+ const l=activeLecture();
+ return `<section class="lp-section" id="chapters"><div class="lp-wrap">
+   <div class="lp-head"><div class="k">${h(u('chK'))}</div><h2>${h(u('chH2'))}</h2><p>${h(field(l,'chapters_note'))}</p></div>
+   <div class="chapter-grid">${chapters().map(c=>`<button type="button" class="card chapter-card ${c.n===chapter?'on':''}" data-action="chapter" data-i="${c.n}" aria-pressed="${c.n===chapter}"><span class="chapter-n">${fmt(c.n)}</span><span class="grow"><strong>${h(field(c,'title'))}</strong>${lang==='ar'?`<span class="chapter-en"><bdi lang="en">${h(c.title_en)}</bdi></span>`:''}<small>${h(u('chCount')(fmt(chapterCount(c.n))))} · ${h(u('chPages'))} <bdi dir="ltr">${c.pages.join('–')}</bdi></small></span></button>`).join('')}</div>
+ </div></section>`;
+}
+function chapterTabs(){
+ return chapters().length?`<div class="chapter-tabs" role="group" aria-label="${h(u('navChapters'))}">${chapters().map(c=>`<button type="button" class="${c.n===chapter?'on':''}" data-action="chapter" data-i="${c.n}" aria-pressed="${c.n===chapter}" title="${h(field(c,'title'))}">${fmt(c.n)}</button>`).join('')}<button type="button" class="${chapter?'':'on'}" data-action="chapter" data-i="0" aria-pressed="${!chapter}">${h(u('chAll'))}</button></div>`:'';
+}
+function currentQuiz(){const qs=lectureQuestions();return chapter?qs.filter(q=>q.chapter===chapter):quizAll?qs:qs.slice(0,QUIZ_LIMIT);}
 function correctOf(q){return Number(q.correct)||0;}
 function quizScore(qs){return qs.reduce((n,q,i)=>n+(picks[i]!==undefined&&Number(picks[i])===correctOf(q)?1:0),0);}
 function renderQuiz(){
@@ -622,10 +636,11 @@ function renderQuiz(){
     <div class="lp-quiz"><div class="lp-quiz-head"><span>—</span><span class="qn">${h(u('quizScore')(0))}</span></div><div class="lp-quiz-body"><div class="lp-empty">${h(u('quizEmpty'))}</div></div></div>
   </div></section>`;
  }
- const note=`<p class="lp-quiz-note">${h(u('quizNote')(qs.length,all))}${all>qs.length?` <button class="lp-btn sm" type="button" data-action="quiz-all" style="margin-inline-start:8px">${h(u('quizAll'))}</button>`:''}</p>`;
+ const current=chapters().find(c=>c.n===chapter),nextChapter=current&&chapters().find(c=>c.n===chapter+1);
+ const note=current?chapterTabs():chapterTabs()+`<p class="lp-quiz-note">${h(u('quizNote')(qs.length,all))}${all>qs.length?` <button class="lp-btn sm" type="button" data-action="quiz-all" style="margin-inline-start:8px">${h(u('quizAll'))}</button>`:''}</p>`;
  let inner='';
  if(qi>=qs.length){
-  inner=`<div class="lp-score-view"><div class="big">${fmt(score)} / ${fmt(qs.length)}</div><p>${h(u('quizResultDesc'))}</p><button class="lp-btn primary" type="button" data-action="quiz-restart">${h(u('quizRestart'))}</button></div>`;
+  inner=`<div class="lp-score-view"><div class="big" dir="ltr">${fmt(score)} / ${fmt(qs.length)}</div><p>${h(u('quizResultDesc'))}</p>${nextChapter?`<button class="lp-btn primary" type="button" data-action="chapter" data-i="${nextChapter.n}">${h(u('chNext'))}: ${h(field(nextChapter,'title'))}</button> `:''}<button class="lp-btn ${nextChapter?'':'primary'}" type="button" data-action="quiz-restart">${h(u('quizRestart'))}</button></div>`;
  }else{
   const q=qs[qi],opts=qOptions(q),correct=correctOf(q),picked=picks[qi],done=picked!==undefined;
   const optHtml=opts.map((o,i)=>{
@@ -637,7 +652,7 @@ function renderQuiz(){
    <div class="lp-quiz-foot"><span class="lp-quiz-note" style="margin:0">${fmt(qi+1)} / ${fmt(qs.length)}</span><button class="lp-btn primary" type="button" data-action="quiz-next" id="nextQBtn">${h(qi===qs.length-1?u('quizResult'):u('quizNext'))}</button></div>`;
  }
  return `<section class="lp-section lp-alt" id="quiz"><div class="lp-wrap">
-   <div class="lp-head"><div class="k">${h(u('quizK'))}</div><h2>${h(u('quizH2'))}</h2><p>${h(u('quizP'))}</p></div>
+   <div class="lp-head"><div class="k">${h(current?`${u('chWord')} ${fmt(chapter)}`:u('quizK'))}</div><h2>${h(current?field(current,'title'):u('quizH2'))}</h2><p${current&&lang==='ar'?' lang="en"':''}>${current&&lang==='ar'?`<bdi>${h(current.title_en)}</bdi>`:h(current?'':u('quizP'))}</p></div>
    ${note}
    <div class="lp-quiz"><div class="lp-quiz-head"><span>${h(qi>=qs.length?u('quizDone'):u('quizOf')(qi+1,qs.length))}</span>${langBtn(qs[qi])}<span class="qn">${h(u('quizScore')(score))}</span></div>${inner}</div>
  </div></section>`;
@@ -716,13 +731,19 @@ function renderResources(){
 function renderAll(){
  const l=activeLecture();
  applyChrome();buildSelect();renderNav();
- $('#lpMain').innerHTML=renderHero()+renderSummary()+renderExplore()+renderExplainer()+renderInteractive()+renderQuiz()+renderEssay()+renderResources();
+ $('#lpMain').innerHTML=renderHero()+(chapters().length?renderChapters():renderSummary()+renderExplore()+renderExplainer())+renderInteractive()+renderQuiz()+renderEssay()+renderResources();
  const ta=$('#lpNotes');if(ta){const st=readLocal();ta.value=(st.notes&&typeof st.notes['lecture:'+l.id]==='string')?st.notes['lecture:'+l.id]:'';}
  const url=new URL(location.href);if(url.searchParams.get('lecture')!==l.id){url.searchParams.set('lecture',l.id);try{history.replaceState(null,'',url);}catch{}}
 }
 
 /* ------------------------------ التفاعل ------------------------------ */
-function resetInteractive(){layerIdx=0;stepIdx=0;qi=0;picks=[];quizAll=false;intStep={};intQuiz={};}
+function resetInteractive(){layerIdx=0;stepIdx=0;qi=0;picks=[];quizAll=false;intStep={};intQuiz={};chapter=chapters()[0]?.n||0;chapterRuns={};}
+function setChapter(n){
+ chapterRuns[chapter]={qi,picks,quizAll};
+ chapter=n;({qi,picks,quizAll}=chapterRuns[n]||{qi:0,picks:[],quizAll:false});
+ const grid=$('#chapters');if(grid)grid.outerHTML=renderChapters();
+ redrawQuiz();$('#quiz').scrollIntoView({behavior:'smooth'});
+}
 function setLecture(id){
  id=movedId(id);
  if(!DATA.lectures.some(l=>l.id===id))return;
@@ -744,6 +765,7 @@ document.addEventListener('click',e=>{
  else if(a==='int-quiz'){const p=el.dataset.value.split(':'),key=p[0]+':'+p[1];if(intQuiz[key]===undefined){intQuiz[key]=Number(p[2]);intQuizApply(p[0],Number(p[1]));}}
  else if(a==='quiz-next'){qi++;redrawQuiz();}
  else if(a==='quiz-restart'){qi=0;picks=[];redrawQuiz();}
+ else if(a==='chapter')setChapter(Number(el.dataset.i)||0);
  else if(a==='quiz-all'){quizAll=true;qi=0;picks=[];redrawQuiz();}
  else if(a==='content-lang'){contentLang=el.dataset.value==='ar'?'ar':'en';try{sessionStorage.setItem('method.contentLang',contentLang);}catch{}renderAll();}
 });
@@ -760,6 +782,8 @@ $('#lectureSelect').addEventListener('change',e=>setLecture(e.target.value));
 $('#langBtn').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';const st=readLocal();st.lang=lang;writeLocal(st);renderAll();});
 $('#modeBtn').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';applyChrome();});
 $('#appearanceBtn').addEventListener('click',()=>{appearance=appearance==='classic'?'modern':'classic';applyChrome();});
+/* الشريط العلوي أطول على الجوال؛ نقيسه حتى لا يغطي عناوين الأقسام عند الانتقال إليها */
+new ResizeObserver(([x])=>document.documentElement.style.setProperty('--lp-bar',Math.round(x.target.offsetHeight)+'px')).observe($('#lpLinks').closest('header,nav.lp-nav,.lp-nav')||$('#lpLinks').parentElement);
 window.addEventListener('popstate',()=>{if(!DATA)return;const id=new URLSearchParams(location.search).get('lecture');if(id&&id!==activeId)setLecture(id);});
 
 /* ------------------------------ الإقلاع ------------------------------ */
@@ -772,7 +796,7 @@ window.addEventListener('popstate',()=>{if(!DATA)return;const id=new URLSearchPa
  }
  const wanted=movedId(new URLSearchParams(location.search).get('lecture'));
  activeId=DATA.lectures.some(l=>l.id===wanted)?wanted:(DATA.lectures.find(l=>l.id==='esd217-concept')||DATA.lectures[0]).id;
- renderAll();
+ resetInteractive();renderAll();
 })();
 })();
 </script>
