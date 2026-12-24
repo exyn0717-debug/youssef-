@@ -166,6 +166,20 @@ dialog{width:min(560px,calc(100vw - 32px));max-height:88vh;padding:0;border:1px 
 
 .essay-list{margin:0;padding-inline-start:28px;text-align:start}.essay-list li{padding:7px 0;color:var(--ink);line-height:1.7}.essay-list li::marker{color:var(--brand);font-weight:700}
 
+/* ---------- شباتر بنك الأسئلة (app.js + lecture.html) ---------- */
+.chapter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.chapter-card{display:flex;align-items:flex-start;gap:14px;padding:18px;text-align:start;color:var(--ink);font:inherit;line-height:1.6}
+.chapter-card h3,.chapter-card strong{display:block;margin:0 0 2px;font-size:.98rem;font-weight:800}
+.chapter-en{display:block;margin:0 0 6px;font-size:.8rem;color:var(--muted)}
+.reader-head>.between,.reader-head>.between>.flex{flex-wrap:wrap}
+.chapter-card small{color:var(--muted);font-size:.76rem}.chapter-card .flex{margin-top:10px}
+.chapter-n{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--brand-tint);color:var(--brand);font-weight:900;font-size:1.05rem}
+button.chapter-card{cursor:pointer;width:100%;transition:border-color .15s}button.chapter-card:hover,.chapter-card.on{border-color:var(--brand)}
+.chapter-card.on .chapter-n,.chapter-tabs .on{background:var(--brand);color:#fff}
+.chapter-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chapter-tabs button{min-width:40px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
+.chapter-tabs button:hover{border-color:var(--brand)}.chapter-tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
 /* ---------- المساعد الذكي (assistant.js) ---------- */
 body:has(.ait-page) .assistant-fab{display:none}
 .ait-setup{max-width:720px;margin:0 auto;padding:28px;display:grid;gap:18px}.ait-setup h2{margin:0}
