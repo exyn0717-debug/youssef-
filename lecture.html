@@ -7,7 +7,7 @@
 <meta name="description" content="ENG YOUSSEF — واجهة موحّدة لأي محاضرة: ملخص، طبقات/محتويات، شرح خطوة بخطوة، اختبار قصير، وملفات أصلية.">
 <title>ENG YOUSSEF | واجهة المحاضرة</title>
 <link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="app.css?v=3.12.0">
+<link rel="stylesheet" href="app.css?v=3.13.0">
 <script src="vendor/purify.min.js" defer></script>
 <style>
 /* ------------------------------------------------------------------
@@ -431,7 +431,7 @@ function applyChrome(){
 
 /* --------------------------- قراءة بيانات المنصة --------------------------- */
 async function loadData(){
- const res=await fetch('index.html?v=3.12.0',{cache:'force-cache'});
+ const res=await fetch('index.html?v=3.13.0',{cache:'force-cache'});
  if(!res.ok)throw new Error('HTTP '+res.status);
  const text=await res.text();
  const m=text.match(/<script id="method-data" type="application\/json">([\s\S]*?)<\/script>/);
@@ -440,7 +440,7 @@ async function loadData(){
  if(!d||!Array.isArray(d.lectures))throw new Error('bad data');
  /* محتوى المحاضرات صار ملفًا منفصلًا يُحمَّل عند الطلب (كان مدمجًا داخل index.html) */
  try{
-  const cRes=await fetch('content/lecture-content.json?v=3.12.0',{cache:'force-cache'});
+  const cRes=await fetch('content/lecture-content.json?v=3.13.0',{cache:'force-cache'});
   if(cRes.ok){const map=await cRes.json();
    d.lectures=d.lectures.map(l=>({...l,content:l.content||map[l.id]||null}));}
  }catch(e){/* يبقى المحتوى المدمج إن وُجد */ }
@@ -468,7 +468,11 @@ function englishFlat(v){if(!Array.isArray(v))return [];const out=[],seen=new Set
 function origArr(v){const base=Array.isArray(v)?(v[0]||[]):[];return englishMaterial(activeLecture()?.subject_id)?englishFlat(v):base;}
 function contentsData(){const c=activeLecture().content?.contents;if(!Array.isArray(c))return null;const base=(c[0]&&typeof c[0]==='object'&&Array.isArray(c[0].items)&&c[0].items.length)?c[0]:null;if(!englishMaterial(activeLecture().subject_id))return base;const pick=c.find(x=>x&&typeof x==='object'&&Array.isArray(x.items)&&x.items.length&&x.items.every(v=>!hasAr(v)));return pick||base;}
 function activeLecture(){return DATA.lectures.find(l=>l.id===activeId)||DATA.lectures[0];}
-function lectureQuestions(){return DATA.questions.filter(q=>q.lecture_id===activeId&&q.published!==false);}
+function lectureQuestions(){
+ const l=activeLecture();
+ const qs=DATA.questions.filter(q=>q.published!==false&&(q.lecture_id===activeId||(Array.isArray(q.lecture_ids)&&q.lecture_ids.includes(activeId))||(l.final_bank_for&&q.subject_id===l.final_bank_for)));
+ return l.chapters?.length?qs.sort((a,b)=>(a.chapter||0)-(b.chapter||0)):qs;
+}
 /* content language: '' follows the subject default, 'ar' forces the Arabic version */
 let contentLang='';
 try{contentLang=sessionStorage.getItem('method.contentLang')||'';}catch{}
