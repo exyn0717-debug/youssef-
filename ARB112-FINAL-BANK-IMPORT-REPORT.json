@@ -1,0 +1,229 @@
+{
+  "batch": "ARB112 lectures and final question bank",
+  "date": "2026-12-23",
+  "subject": "arb112",
+  "received": 9,
+  "new_files_added": 5,
+  "duplicate_uploads_skipped": 4,
+  "lectures_total": 9,
+  "lecture_pages_total": 260,
+  "new_questions": 45,
+  "existing_review_questions": 55,
+  "final_bank_questions": 100,
+  "files": [
+    {
+      "original_name": "lecture 5 Arabic Skills 2026_copy.pdf",
+      "stored_name": "arb112-lecture-4-spelling.pdf",
+      "lecture_id": "arb112-spelling",
+      "pages": 31,
+      "bytes": 932667,
+      "sha256": "426faf27506c0555b8ffd07f8a25845fac2d9f5d35eba54901eaa4c239b10f01"
+    },
+    {
+      "original_name": "lecture 6 Arabic Skills 2026_copy.pdf",
+      "stored_name": "arb112-lecture-5-sentences.pdf",
+      "lecture_id": "arb112-sentences",
+      "pages": 26,
+      "bytes": 1629630,
+      "sha256": "bd790ac181c32afc85f9c0892280a27f8417eda10bd4e9aebec7b05060b6d9d5"
+    },
+    {
+      "original_name": "lecture   7 arabic  skills 2026-2027_copy.pdf",
+      "stored_name": "arb112-lecture-6-reading.pdf",
+      "lecture_id": "arb112-reading",
+      "pages": 33,
+      "bytes": 1515768,
+      "sha256": "2053512bccd49f3ed6fbe71d826f6cfba4173d2a11497bea93241cc536df6946"
+    },
+    {
+      "original_name": "lecture   8 arabic  skills 2026-2027_copy.pdf",
+      "stored_name": "arb112-lecture-8-dictionaries.pdf",
+      "lecture_id": "arb112-dictionaries",
+      "pages": 22,
+      "bytes": 1460811,
+      "sha256": "8ed61b34dc9d10916b7b53dbe1314f5c3564258bb9f83838f67dfc9d4703e414"
+    },
+    {
+      "original_name": "lecture   9 arabic  skills 2026-2027_copy.pdf",
+      "stored_name": "arb112-lecture-9-synonyms-antonyms.pdf",
+      "lecture_id": "arb112-synonyms-antonyms",
+      "pages": 27,
+      "bytes": 1110857,
+      "sha256": "8a3dc64e9eb2b036036be120dd2d42cb1d14855425e541e690e76ac2bcf10c7a"
+    }
+  ],
+  "duplicates": [
+    {
+      "original_name": "lecture 1 Arabic skils 2026-2027_copy.pdf",
+      "matches": "arb112-lecture-1-intro.pdf",
+      "reason": "same extracted pages"
+    },
+    {
+      "original_name": "lecture 2 Arabic Skills 2025 2026_copy.pdf",
+      "matches": "arb112-lecture-2-sounds-syllables.pdf",
+      "reason": "same extracted pages"
+    },
+    {
+      "original_name": "lecture 3_copy.pdf",
+      "matches": "arb112-lecture-3-hamza.pdf",
+      "reason": "same extracted pages"
+    },
+    {
+      "original_name": "الموضوع الرابع مهارة التحدث للجمهور4_copy.pdf",
+      "matches": "arb112-topic-4-public-speaking.pdf",
+      "reason": "same extracted pages"
+    }
+  ],
+  "review_question_distribution": {
+    "1": [
+      2,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "2": [
+      3,
+      9,
+      10,
+      12,
+      13,
+      23,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "3": [
+      1,
+      4,
+      5,
+      6,
+      8,
+      19,
+      20,
+      21,
+      22,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "7": [
+      7,
+      11,
+      14,
+      15,
+      16,
+      17,
+      18,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55
+    ]
+  },
+  "new_question_ids": [
+    "arb112-l1-01",
+    "arb112-l1-02",
+    "arb112-l1-03",
+    "arb112-l1-04",
+    "arb112-l1-05",
+    "arb112-l2-01",
+    "arb112-l2-02",
+    "arb112-l2-03",
+    "arb112-l2-04",
+    "arb112-l2-05",
+    "arb112-l3-01",
+    "arb112-l3-02",
+    "arb112-l3-03",
+    "arb112-l3-04",
+    "arb112-l3-05",
+    "arb112-l4-01",
+    "arb112-l4-02",
+    "arb112-l4-03",
+    "arb112-l4-04",
+    "arb112-l4-05",
+    "arb112-l5-01",
+    "arb112-l5-02",
+    "arb112-l5-03",
+    "arb112-l5-04",
+    "arb112-l5-05",
+    "arb112-l6-01",
+    "arb112-l6-02",
+    "arb112-l6-03",
+    "arb112-l6-04",
+    "arb112-l6-05",
+    "arb112-l7-01",
+    "arb112-l7-02",
+    "arb112-l7-03",
+    "arb112-l7-04",
+    "arb112-l7-05",
+    "arb112-l8-01",
+    "arb112-l8-02",
+    "arb112-l8-03",
+    "arb112-l8-04",
+    "arb112-l8-05",
+    "arb112-l9-01",
+    "arb112-l9-02",
+    "arb112-l9-03",
+    "arb112-l9-04",
+    "arb112-l9-05"
+  ],
+  "final_chapter_counts": {
+    "1": 11,
+    "2": 20,
+    "3": 23,
+    "4": 5,
+    "5": 5,
+    "6": 5,
+    "7": 21,
+    "8": 5,
+    "9": 5
+  },
+  "question_review": {
+    "new_questions_per_lecture": 5,
+    "new_question_source": "Practice questions authored from the corresponding lecture PDF content; not claimed as verbatim instructor questions.",
+    "review_questions_preserved": true,
+    "review_question_text_options_and_answer_keys_changed": false,
+    "sensitive_pages_visually_checked": [
+      "Lecture 2 pages 27–28 and 32",
+      "Lecture 5 pages 5–6, 8–9",
+      "Lecture 8 pages 2–6 and 13"
+    ]
+  },
+  "validation": {
+    "subjects": 16,
+    "lectures_total": 47,
+    "questions_total": 527,
+    "files_total": 42,
+    "arb112_pdf_files": 9,
+    "arb112_pages": 260,
+    "arb112_questions": 100,
+    "non_arb112_records_unchanged": true,
+    "file_hashes_valid": true,
+    "content_json_valid": true,
+    "browser_checks": 85,
+    "browser_javascript_errors": 0
+  },
+  "cache": {
+    "asset_version": "3.13.0",
+    "lecture_link_version": 17
+  }
+}
