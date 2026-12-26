@@ -103,8 +103,10 @@ function notesText(content){
   return [...cards,...steps].filter(Boolean).join('\n\n');
 }
 function questionsText(id){
-  const chapters=lectureById(id)?.chapters||[];let last=0;
-  return seed.questions.filter(q=>q.lecture_id===id&&q.published).map((q,n)=>{
+  const lecture=lectureById(id),chapters=lecture?.chapters||[];let last=0;
+  const qs=seed.questions.filter(q=>q.published&&(q.lecture_id===id||(Array.isArray(q.lecture_ids)&&q.lecture_ids.includes(id))||(lecture?.final_bank_for&&q.subject_id===lecture.final_bank_for)));
+  if(chapters.length)qs.sort((a,b)=>(a.chapter||0)-(b.chapter||0));
+  return qs.map((q,n)=>{
     const letter=k=>String.fromCharCode(65+k);
     const chapter=q.chapter&&q.chapter!==last?chapters.find(c=>c.n===q.chapter):null;last=q.chapter||0;
     return [chapter?`## Chapter ${chapter.n}: ${chapter.title_en} (${chapter.title_ar})`:'',`${n+1}. ${plain(q.prompt)}`,...q.options.map((o,k)=>`${letter(k)}) ${plain(o)}`),`Answer: ${letter(Number(q.correct)||0)}`,q.explanation?`Why: ${plain(q.explanation)}`:''].filter(Boolean).join('\n');
