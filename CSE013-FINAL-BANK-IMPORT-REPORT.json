@@ -1,0 +1,92 @@
+{
+  "subject_id": "cse013",
+  "added_lectures": [
+    {
+      "id": "cse013-telecom",
+      "number": 5,
+      "file": "cse013-lecture-5-telecommunications.pdf",
+      "original_name": "IT lecture 5 2026_نسخة.pdf",
+      "pages": 44,
+      "sha256": "c2bd62aff5695a193e7c71fe70008a4a726c5571fab4ab9b7cc706e179a25a34"
+    },
+    {
+      "id": "cse013-e-business",
+      "number": 6,
+      "file": "cse013-lecture-6-e-business.pdf",
+      "original_name": "IT lecture 6 2026_نسخة.pdf",
+      "pages": 42,
+      "sha256": "f8a442f57d70bda44f2c7f6d83e39816e1a6dc962b9a7c9a2bb56b22a1fb8edb"
+    }
+  ],
+  "skipped_duplicate_lectures": [
+    1,
+    2,
+    3
+  ],
+  "new_questions": 18,
+  "existing_questions_reused": 44,
+  "final_bank_questions": 60,
+  "final_bank_chapters": [
+    {
+      "bank_chapter": 1,
+      "lecture_number": 1,
+      "source_lecture_id": "cse013-intro"
+    },
+    {
+      "bank_chapter": 2,
+      "lecture_number": 2,
+      "source_lecture_id": "cse013-hardware"
+    },
+    {
+      "bank_chapter": 3,
+      "lecture_number": 3,
+      "source_lecture_id": "cse013-data"
+    },
+    {
+      "bank_chapter": 4,
+      "lecture_number": 5,
+      "source_lecture_id": "cse013-telecom"
+    },
+    {
+      "bank_chapter": 5,
+      "lecture_number": 6,
+      "source_lecture_id": "cse013-e-business"
+    }
+  ],
+  "excluded_from_final_bank": [
+    "cse013-number-systems"
+  ],
+  "totals": {
+    "subjects": 16,
+    "lectures": 50,
+    "questions": 545,
+    "files": 44,
+    "cse013_questions": 77
+  },
+  "validation": {
+    "status": "ok",
+    "non_cse013_records_unchanged": true,
+    "source_pdfs_exact": true,
+    "answer_keys_checked": true,
+    "content_json_valid": true,
+    "node_syntax_checks": "passed",
+    "dom_jsdom_checks": "passed: six lecture pages, five bank chapters, 60 questions, chapter filtering, grading, subject order, practice setup",
+    "http_checks": "passed for lecture pages, PDFs and lecture-content.json",
+    "visual_review": "not a full visual review of every PDF page",
+    "python_cpp_questions_in_final_bank": 0
+  },
+  "publication": "Not committed, pushed, opened as a PR, or published in this batch.",
+  "existing_questions_in_final_bank": 42,
+  "final_bank_chapter_counts": {
+    "1": 20,
+    "2": 10,
+    "3": 12,
+    "4": 8,
+    "5": 10
+  },
+  "excluded_question_ids": [
+    "cse013-l2-q6",
+    "cse013-l2-q7"
+  ],
+  "excluded_question_scope": "Excluded from cse013-final-bank only; retained on cse013-hardware and in the CSE013 subject question bank."
+}
