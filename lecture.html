@@ -7,7 +7,7 @@
 <meta name="description" content="ENG YOUSSEF — واجهة موحّدة لأي محاضرة: ملخص، طبقات/محتويات، شرح خطوة بخطوة، اختبار قصير، وملفات أصلية.">
 <title>ENG YOUSSEF | واجهة المحاضرة</title>
 <link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="app.css?v=3.13.2">
+<link rel="stylesheet" href="app.css?v=3.15.0">
 <script src="vendor/purify.min.js" defer></script>
 <style>
 /* ------------------------------------------------------------------
@@ -272,6 +272,8 @@ body.lp-en-mat .lp-int-details{direction:ltr;text-align:left}
   <div>ENG YOUSSEF <span class="accent">|</span> <span id="footerLine">مساحة دراسية مستقلة</span></div>
 </footer>
 
+<script src="experience.js?v=3.15.0"></script>
+<script>if(window.EngExperience)document.getElementById('lpMain').innerHTML=window.EngExperience.skeleton();</script>
 <script>
 (function(){
 'use strict';
@@ -404,6 +406,10 @@ function readLocal(){try{const x=JSON.parse(localStorage.getItem(STORE)||'{}');i
  for(const [from,to] of Object.entries(MOVED_LECTURES)){const old=x.notes?.['lecture:'+from];if(typeof old!=='string')continue;delete x.notes['lecture:'+from];if(old.trim())x.notes['lecture:'+to]=[x.notes['lecture:'+to],old].filter(Boolean).join('\n\n');}
  return x;}catch{return {};}}
 function writeLocal(x){try{localStorage.setItem(STORE,JSON.stringify(x));}catch{}}
+function editableLocal(){const st=readLocal();for(const k of ['completed','recent','mistakes','attempts'])if(!Array.isArray(st[k]))st[k]=[];return st;}
+function rememberCurrentLecture(){const st=editableLocal();if(window.EngExperience){window.EngExperience.rememberRecent(st,activeId);window.EngExperience.touch(st);}else{st.recent=[activeId,...st.recent.filter(x=>x!==activeId)].slice(0,15);}writeLocal(st);}
+function toggleLectureComplete(){const st=editableLocal(),was=st.completed.includes(activeId);st.completed=was?st.completed.filter(x=>x!==activeId):[...st.completed,activeId];if(!was&&window.EngExperience){window.EngExperience.touch(st);window.EngExperience.confetti();}writeLocal(st);renderAll();}
+function recordLectureQuiz(questions){if(!questions.length)return;const st=editableLocal(),answers=questions.map((_,n)=>picks[n]===undefined?null:Number(picks[n])),score=questions.reduce((sum,q,n)=>sum+(answers[n]===(Number(q.correct)||0)?1:0),0),result={id:Date.now().toString(36)+Math.random().toString(36).slice(2),subject_id:activeLecture().subject_id,lecture_id:activeId,chapter,score,total:questions.length,date:Date.now(),duration:0,mode:'study',ids:questions.map(q=>q.id),answers,orders:questions.map(q=>qOptions(q).map((_,n)=>n)),wrongIds:questions.filter((q,n)=>answers[n]!==(Number(q.correct)||0)).map(q=>q.id)};st.attempts=[result,...st.attempts].slice(0,30);if(window.EngExperience){window.EngExperience.updateMistakes(st,questions,answers);window.EngExperience.touch(st);window.EngExperience.confetti();}writeLocal(st);rememberCurrentLecture();}
 try{const st=readLocal();if(st.lang==='en')lang='en';}catch{}
 try{if(localStorage.getItem(THEME_KEY)==='light')theme='light';}catch{}
 try{if(localStorage.getItem(APPEARANCE_KEY)==='classic')appearance='classic';}catch{}
@@ -431,7 +437,7 @@ function applyChrome(){
 
 /* --------------------------- قراءة بيانات المنصة --------------------------- */
 async function loadData(){
- const res=await fetch('index.html?v=3.13.2',{cache:'force-cache'});
+ const res=await fetch('index.html?v=3.15.0',{cache:'force-cache'});
  if(!res.ok)throw new Error('HTTP '+res.status);
  const text=await res.text();
  const m=text.match(/<script id="method-data" type="application\/json">([\s\S]*?)<\/script>/);
@@ -440,7 +446,7 @@ async function loadData(){
  if(!d||!Array.isArray(d.lectures))throw new Error('bad data');
  /* محتوى المحاضرات صار ملفًا منفصلًا يُحمَّل عند الطلب (كان مدمجًا داخل index.html) */
  try{
-  const cRes=await fetch('content/lecture-content.json?v=3.13.2',{cache:'force-cache'});
+  const cRes=await fetch('content/lecture-content.json?v=3.15.0',{cache:'force-cache'});
   if(cRes.ok){const map=await cRes.json();
    d.lectures=d.lectures.map(l=>({...l,content:l.content||map[l.id]||null}));}
  }catch(e){/* يبقى المحتوى المدمج إن وُجد */ }
@@ -529,7 +535,7 @@ function atmosSvg(){
 /* ------------------------------ الأقسام (كلها تظهر دائمًا) ------------------------------ */
 function renderHero(){
  const l=activeLecture(),s=subjectOf(l),c=l.content||{},kind=c.kind||'lecture';
- const cards=origArr(c.cards),steps=origArr(c.steps),qs=lectureQuestions(),files=lectureFiles();
+ const cards=origArr(c.cards),steps=origArr(c.steps),qs=lectureQuestions(),files=lectureFiles(),done=(editableLocal().completed||[]).includes(l.id);
  const kindLabel=u(kind==='assignment'?'kindAssignment':kind==='lab'?'kindLab':kind==='tutorial'?'kindTutorial':'kindLecture');
  return `<section class="lp-hero" id="top"><div class="lp-wrap">
    <div class="lp-eyebrow"><span class="dot"></span><span>${h(s.code||'')} · <span${enAttr(s.id)}>${h(field(s,'name'))}</span> · ${h(kindLabel)}</span></div>
@@ -541,9 +547,10 @@ function renderHero(){
      <a class="lp-btn ghost" href="index.html#/assistant?lecture=${h(l.id)}">${h(u('askTutor'))}</a>
      <a class="lp-btn ghost" href="index.html#/lecture/${h(l.id)}">${h(u('openPlatform'))}</a>
      ${subjectOf(l).full_summary_md?`<a class="lp-btn ghost" href="index.html#/subject/${h(l.subject_id)}?tab=fullsummary">${h(u('fullSummary'))}</a>`:''}
-   </div>
-   <div class="lp-meta">
-     ${(chapters().length?[[chapters().length,'statChapters'],[qs.length,'statQuestions'],[essayItems().length,'statEssay']]:[[cards.length,'statCards'],[steps.length,'statSteps'],[qs.length,'statQuestions']]).map(([n,k])=>`<div><div class="num">${fmt(n)}</div><div class="lbl">${h(u(k))}</div></div>`).join('')}
+    <button class="lp-btn ghost" type="button" data-action="complete-lecture">${h(done?(lang==='ar'?'مكتملة — إلغاء العلامة':'Completed — undo'):(lang==='ar'?'أكملت المحاضرة':'Mark as completed'))}</button>
+  </div>
+  <div class="lp-meta">
+     ${(chapters().length?[[chapters().length,'statChapters'],[qs.length,'statQuestions'],[essayItems().length,'statEssay']]:[[cards.length,'statCards'],[steps.length,'statSteps'],[qs.length,'statQuestions']]).map(([n,k])=>`<div><div class="num" data-count="${n}">${fmt(n)}</div><div class="lbl">${h(u(k))}</div></div>`).join('')}
      <div><div class="num">${fmt(files.length)}</div><div class="lbl">${h(u('statFiles'))}</div></div>
    </div>
  </div></section>`;
@@ -736,6 +743,7 @@ function renderAll(){
  const l=activeLecture();
  applyChrome();buildSelect();renderNav();
  $('#lpMain').innerHTML=renderHero()+(chapters().length?renderChapters():renderSummary()+renderExplore()+renderExplainer())+renderInteractive()+renderQuiz()+renderEssay()+renderResources();
+ if(window.EngExperience)window.EngExperience.initMotion($('#lpMain'),{animate:true,reveal:true});
  const ta=$('#lpNotes');if(ta){const st=readLocal();ta.value=(st.notes&&typeof st.notes['lecture:'+l.id]==='string')?st.notes['lecture:'+l.id]:'';}
  const url=new URL(location.href);if(url.searchParams.get('lecture')!==l.id){url.searchParams.set('lecture',l.id);try{history.replaceState(null,'',url);}catch{}}
 }
@@ -751,7 +759,7 @@ function setChapter(n){
 function setLecture(id){
  id=movedId(id);
  if(!DATA.lectures.some(l=>l.id===id))return;
- activeId=id;resetInteractive();renderAll();window.scrollTo({top:0,behavior:'smooth'});
+ activeId=id;rememberCurrentLecture();resetInteractive();renderAll();window.scrollTo({top:0,behavior:'smooth'});
 }
 function grade(el){
  if(picks[qi]!==undefined)return;
@@ -762,12 +770,13 @@ function redrawQuiz(){const quiz=$('#quiz');if(quiz)quiz.outerHTML=renderQuiz();
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-action]');if(!el)return;
  const a=el.dataset.action;
- if(a==='layer'){layerIdx=Number(el.dataset.i)||0;$$('.lp-layer').forEach((x,i)=>x.classList.toggle('active',i===layerIdx));$$('.lp-svg-layer').forEach((x,i)=>x.classList.toggle('on',i===layerIdx));}
+ if(a==='complete-lecture'){toggleLectureComplete();}
+ else if(a==='layer'){layerIdx=Number(el.dataset.i)||0;$$('.lp-layer').forEach((x,i)=>x.classList.toggle('active',i===layerIdx));$$('.lp-svg-layer').forEach((x,i)=>x.classList.toggle('on',i===layerIdx));}
  else if(a==='step'){const steps=origArr(activeLecture().content?.steps);stepIdx=Math.max(0,Math.min(steps.length-1,stepIdx+Number(el.dataset.dir)));$('#explainer').outerHTML=renderExplainer();}
  else if(a==='opt'){grade(el);}
  else if(a==='int-step'){const p=el.dataset.value.split(':'),mid=p[0],v=p[1];if(v==='-1'||v==='1')intStepApply(mid,Number(v));else{intStep[mid]=Number(v);intStepApply(mid,0);}}
  else if(a==='int-quiz'){const p=el.dataset.value.split(':'),key=p[0]+':'+p[1];if(intQuiz[key]===undefined){intQuiz[key]=Number(p[2]);intQuizApply(p[0],Number(p[1]));}}
- else if(a==='quiz-next'){qi++;redrawQuiz();}
+ else if(a==='quiz-next'){const questions=currentQuiz(),finished=qi>=questions.length-1;qi++;if(finished)recordLectureQuiz(questions);redrawQuiz();}
  else if(a==='quiz-restart'){qi=0;picks=[];redrawQuiz();}
  else if(a==='chapter')setChapter(Number(el.dataset.i)||0);
  else if(a==='quiz-all'){quizAll=true;qi=0;picks=[];redrawQuiz();}
@@ -800,7 +809,7 @@ window.addEventListener('popstate',()=>{if(!DATA)return;const id=new URLSearchPa
  }
  const wanted=movedId(new URLSearchParams(location.search).get('lecture'));
  activeId=DATA.lectures.some(l=>l.id===wanted)?wanted:(DATA.lectures.find(l=>l.id==='esd217-concept')||DATA.lectures[0]).id;
- resetInteractive();renderAll();
+ rememberCurrentLecture();resetInteractive();renderAll();
 })();
 })();
 </script>

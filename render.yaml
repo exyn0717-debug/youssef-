@@ -1,0 +1,26 @@
+# Render Blueprint for the FastAPI edition.
+# Free trial: SQLite is ephemeral. Add a persistent disk before production use.
+services:
+  - type: web
+    name: eng-youssef-60ca88a0
+    runtime: docker
+    plan: free
+    branch: arena/60ca88a0-youssef
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: METHOD_ENV
+        value: production
+      - key: METHOD_DATA_DIR
+        value: /srv/method-data
+      - key: METHOD_COOKIE_SECURE
+        value: "1"
+      - key: METHOD_SESSION_SECRET
+        generateValue: true
+      # Render's reverse proxy supplies the forwarded scheme and host.
+      - key: METHOD_TRUSTED_PROXIES
+        value: "*"
+    # After deployment, add these environment variables using the service's
+    # actual onrender.com URL; do not commit their values to Git:
+    # METHOD_PUBLIC_ORIGIN, GOOGLE_REDIRECT_URI, GOOGLE_CLIENT_ID,
+    # GOOGLE_CLIENT_SECRET
