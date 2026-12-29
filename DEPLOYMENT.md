@@ -28,11 +28,77 @@
 - **تم (2026-11-04):** صار `branches: [main]`، فأي push إلى `main` يعيد النشر تلقائيًا؛
   و`workflow_dispatch` من `main` يبقى متاحًا للتحديث اليدوي.
 
-## نسخة الخادم الكاملة (Python)
+## نسخة الخادم مع Google OAuth (FastAPI)
 
-1. ثبّت المتطلبات وشغّل خلف HTTPS (nginx/Caddy). اضبط `METHOD_PUBLIC_ORIGIN` و`METHOD_ALLOWED_ORIGINS` على نطاقك العام، وإلا سترفض طلبات الدخول القادمة عبر الوكيل.
-2. لتفعيل Claude اضبط `ANTHROPIC_API_KEY` و`CLAUDE_MODEL` (افتراضي `claude-sonnet-4-6`). راقب التكلفة في لوحة Anthropic.
-3. وجّه الوكيل رؤوس `X-Forwarded-Proto` و`Host`. لـ SSE عطّل التخزين المؤقت للـ `/api/ai/chat` (`proxy_buffering off`).
-4. البيانات في `METHOD_DATA_DIR` (افتراضي `./data`). احتفظ بنسخ احتياطية خارج الخادم.
-5. Docker: ابنِ الصورة وشغّلها مع متغيرات البيئة ومجلد بيانات دائم.
-6. بعد الترقية من 2.0 لا توجد بيانات اعتماد إدارة؛ الطلاب يستخدمون رمز الاستعادة أو يتواصلون مع صاحب الموقع.
+هذا القسم يجهّز **نشر خادم منفصل**؛ لا يعني أن الخادم أصبح منشورًا. نسخة GitHub Pages الثابتة تبقى كما هي ولا تستطيع وحدها تنفيذ OAuth.
+
+### ما الذي أضيف؟
+
+- `app/main.py`: نقاط `/api/bootstrap` و`/api/student/*` والملفات والمحتوى.
+- `app/auth.py`: تدفق Google OpenID Connect عبر Authlib، مع `state` و`nonce` وتحقق من البريد المؤكد.
+- `app/db.py`: SQLite للتقدّم الخاص بكل مستخدم، مع `revision` لمنع overwrite عند تعارض المزامنة.
+- الواجهة الحالية في `app.js` تستخدم زرًا حقيقيًا إلى `/api/auth/google` فقط عند تشغيل نسخة الخادم. نسخة `index.html` الثابتة لا تحصل على هذا الزر.
+- ملف `data/method.sqlite3` ومفاتيح البيئة مستثنى من Git؛ لا تضع `GOOGLE_CLIENT_SECRET` أو `METHOD_SESSION_SECRET` في الكود.
+
+### 1) إعداد Google Cloud Console
+
+1. افتح [Google Cloud Console](https://console.cloud.google.com/) وأنشئ مشروعًا أو استخدم مشروعًا موجودًا.
+2. في **APIs & Services → OAuth consent screen**، جهّز شاشة الموافقة وأضف scopes: `openid`, `email`, `profile`.
+3. في **APIs & Services → Credentials → Create Credentials → OAuth client ID** اختر **Web application**.
+4. أضف رابط Callback حرفيًا كما يأتي (بدون مسار زائد أو `?`):
+   `https://study.example.com/api/auth/google/callback`
+   استبدل `study.example.com` بنطاقك العام الفعلي.
+5. انسخ Client ID وClient secret إلى بيئة الخادم فقط. لا ترسل السر إلى المتصفح ولا إلى المستودع.
+
+### 2) متغيرات البيئة
+
+انسخ `.env.example` إلى `.env` على الخادم وعدّل القيم. `run.py` يحمّل `.env` تلقائيًا، والمتغيرات المصدّرة لها الأولوية؛ ويمكن أيضًا استخدام `--env-file .env` مع Docker. الإنتاج يتطلب:
+
+- `METHOD_ENV=production`
+- `METHOD_PUBLIC_ORIGIN=https://نطاقك العام` (بدون مسار).
+- `GOOGLE_REDIRECT_URI=https://نطاقك العام/api/auth/google/callback`.
+- `GOOGLE_CLIENT_ID` و`GOOGLE_CLIENT_SECRET` من Google Console.
+- `METHOD_SESSION_SECRET`: قيمة عشوائية طويلة وثابتة، على الأقل 32 حرفًا. أنشئها مثل:
+  `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- `METHOD_COOKIE_SECURE=1` و`METHOD_DATA_DIR=/srv/method-data` في Docker.
+- إذا كان هناك reverse proxy، اضبط `METHOD_TRUSTED_PROXIES` على عنوانه وأن يمرر `X-Forwarded-Proto` و`Host`.
+
+الخادم يرفض التشغيل في الإنتاج بدون مفتاح جلسة ثابت أو مع cookie غير آمن. الوضع `--dev` مخصص لاختبار HTTP المحلي فقط.
+
+### 3) التشغيل المحلي والاختبار
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements-dev.txt
+export METHOD_ENV=development
+export METHOD_SESSION_SECRET="$(python -c "import secrets; print(secrets.token_urlsafe(48))")"
+export METHOD_DATA_DIR="$PWD/data"
+python run.py --dev --host 0.0.0.0 --port 8000
+```
+
+لاختبار Google محليًا، سجّل رابط HTTPS عامًا في Google Console واستخدمه في `METHOD_PUBLIC_ORIGIN` و`GOOGLE_REDIRECT_URI`؛ لا تفترض أن رابط المعاينة المحلي مقبول لدى Google.
+
+```bash
+pytest -q
+```
+
+الاختبارات تستخدم مزوّد Google موحّدًا في الذاكرة؛ لا تحتاج بيانات حقيقية ولا تنشئ حسابًا فعليًا.
+
+### 4) Docker والنشر
+
+```bash
+docker build -t eng-youssef .
+docker run --env-file .env -p 8000:8000 \
+  -v eng-youssef-data:/srv/method-data \
+  eng-youssef
+```
+
+- انشر الصورة على مستضيف Docker يدعم HTTPS (مثل خادم VPS أو منصة container). GitHub Pages وحده لا يستضيف FastAPI.
+- احتفظ بحجم `/srv/method-data` وخذ نسخًا احتياطية من `method.sqlite3`.
+- بعد النشر افتح `/api/health` وتأكد أن `/api/bootstrap` يعيد `google_auth: true` و`password_auth: false`.
+- جرّب الدخول من زر **متابعة بحساب Google** ثم تحقق من بقاء التقدّم بعد إعادة تحميل الصفحة وتسجيل الخروج/الدخول مرة أخرى.
+
+### النسخة الثابتة
+
+سير `.github/workflows/pages.yml` يستمر في نشر `index.html` و`app.js` وغيرها من الملفات الثابتة. لا حاجة إلى خادم Python لتصفح المحتوى والتدريب؛ الحسابات والمزامنة السحابية تتطلب النسخة الجديدة أعلاه.
