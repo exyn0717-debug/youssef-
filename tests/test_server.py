@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -287,3 +288,44 @@ def test_production_requires_a_stable_session_secret(monkeypatch, tmp_path):
     monkeypatch.setenv("METHOD_DATA_DIR", str(tmp_path))
     with pytest.raises(RuntimeError, match="METHOD_SESSION_SECRET"):
         Settings.from_env(ROOT)
+
+
+def test_it_final_bank_v2_is_valid_english_and_preserves_other_questions(tmp_path):
+    app = make_app(tmp_path)
+    data = app.state.content.data
+    final = [
+        question
+        for question in data["questions"]
+        if question.get("subject_id") == "cse013"
+        and "cse013-final-bank" in (question.get("lecture_ids") or [])
+    ]
+    assert len(final) == 60
+    assert len({question["id"] for question in final}) == 60
+    assert len({question["prompt"].strip().lower() for question in final}) == 60
+    for chapter, expected in {1: 20, 2: 10, 3: 12, 4: 8, 5: 10}.items():
+        assert sum(question["chapter"] == chapter for question in final) == expected
+    arabic = re.compile(r"[\u0600-\u06FF]")
+    for question in final:
+        assert not arabic.search(question["prompt"])
+        assert len(question["options"]) == 4
+        assert len(set(question["options"])) == 4
+        assert all(not arabic.search(option) for option in question["options"])
+        assert 0 <= question["correct"] < 4
+        assert question["explanation"]
+        assert not arabic.search(question["explanation"])
+        assert question["difficulty"] in {"easy", "medium", "hard"}
+        assert question["published"] is True
+        assert not question.get("prompt_ar")
+        assert not question.get("options_ar")
+        assert not question.get("explanation_ar")
+    assert {question["difficulty"] for question in final} == {"easy", "medium", "hard"}
+    assert len({question["correct"] for question in final}) == 4
+    other_cse013 = [
+        question
+        for question in data["questions"]
+        if question.get("subject_id") == "cse013"
+        and "cse013-final-bank" not in (question.get("lecture_ids") or [])
+    ]
+    assert len(other_cse013) == 17
+    assert sum(question["lecture_id"] == "cse013-number-systems" for question in other_cse013) == 15
+    assert sum(question["lecture_id"] == "cse013-hardware" for question in other_cse013) == 2
