@@ -10,6 +10,7 @@
 | المحاضرة 3 — ثلاثة أبعاد | Lecture_3_-_Cont__Vector_for_mechanics_3D.pdf |
 | المحاضرة 4 — عزم القوة | Lecture_4_-_Moment_of_a_force_2D.pdf |
 | المحاضرة 5 — اتزان الجسيم | Lecture_5_-_Equilbrium_of_Particle.pdf |
+| مراجعة الاستاتيكا النهائية | Statics - Final Revision.pdf — ملخص إنجليزي لسبعة موضوعات و14 سؤالًا مقاليًا، مع PDF الأصلي |
 | تكليف Assignment 1 | Assignment_1.pdf + Assignment_1 model answer..pdf |
 | تكليف Assignment 2 / 6 | Assignment 2.pdf + Assignment 2 model answer.pdf |
 | تكليف Assignment 3 / 5 | Assignment 3.pdf |

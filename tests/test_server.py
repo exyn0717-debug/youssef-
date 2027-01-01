@@ -119,9 +119,9 @@ def test_content_contract_and_lecture_content(tmp_path):
         assert response.headers["cache-control"] == "no-store"
         payload = response.json()
         assert len(payload["subjects"]) == 16
-        assert len(payload["lectures"]) == 50
+        assert len(payload["lectures"]) == 51
         assert len(payload["questions"]) == 545
-        assert len(payload["files"]) == 44
+        assert len(payload["files"]) == 45
         assert payload["stats"]["questions"] == 545
         assert payload["google_auth"] is True
         assert payload["password_auth"] is False
@@ -141,6 +141,22 @@ def test_content_contract_and_lecture_content(tmp_path):
         assert lecture["content"] == source_content["cse013-intro"]
         assert lecture["question_count"] > 0
         assert client.get("/api/subjects/cse013").status_code == 200
+
+        final_revision = client.get("/api/lectures/mat121-final-revision")
+        assert final_revision.status_code == 200
+        final_content = final_revision.json()["content"]
+        assert len(final_content["cards"][0]) == 14
+        assert len(final_content["essay"]) == 14
+        assert all(question.startswith(f"Lesson {(index // 2) + 1} —") for index, question in enumerate(final_content["essay"]))
+        final_text = json.dumps(final_content, ensure_ascii=False)
+        assert "cos²α + cos²β + cos²γ = 1" in final_text
+        assert "0.1098r⁴" in final_text
+        mat121 = next(subject for subject in payload["subjects"] if subject["id"] == "mat121")
+        assert mat121["lecture_count"] == 7
+        assert mat121["file_count"] == 12
+        final_download = client.get("/api/files/lib-statics-final-revision/download")
+        assert final_download.status_code == 200
+        assert final_download.content == (ROOT / "content" / "library" / "mat121-final-revision.pdf").read_bytes()
 
         download = client.get("/api/files/lib-it-1/download")
         assert download.status_code == 200

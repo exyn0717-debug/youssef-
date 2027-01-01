@@ -7,7 +7,7 @@
 <meta name="description" content="ENG YOUSSEF — واجهة موحّدة لأي محاضرة: ملخص، طبقات/محتويات، شرح خطوة بخطوة، اختبار قصير، وملفات أصلية.">
 <title>ENG YOUSSEF | واجهة المحاضرة</title>
 <link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="app.css?v=3.15.0">
+<link rel="stylesheet" href="app.css?v=3.17.0">
 <script src="vendor/purify.min.js" defer></script>
 <style>
 /* ------------------------------------------------------------------
@@ -272,7 +272,7 @@ body.lp-en-mat .lp-int-details{direction:ltr;text-align:left}
   <div>ENG YOUSSEF <span class="accent">|</span> <span id="footerLine">مساحة دراسية مستقلة</span></div>
 </footer>
 
-<script src="experience.js?v=3.15.0"></script>
+<script src="experience.js?v=3.17.0"></script>
 <script>if(window.EngExperience)document.getElementById('lpMain').innerHTML=window.EngExperience.skeleton();</script>
 <script>
 (function(){
@@ -437,7 +437,7 @@ function applyChrome(){
 
 /* --------------------------- قراءة بيانات المنصة --------------------------- */
 async function loadData(){
- const res=await fetch('index.html?v=3.15.0',{cache:'force-cache'});
+ const res=await fetch('index.html?v=3.17.0',{cache:'force-cache'});
  if(!res.ok)throw new Error('HTTP '+res.status);
  const text=await res.text();
  const m=text.match(/<script id="method-data" type="application\/json">([\s\S]*?)<\/script>/);
@@ -446,7 +446,7 @@ async function loadData(){
  if(!d||!Array.isArray(d.lectures))throw new Error('bad data');
  /* محتوى المحاضرات صار ملفًا منفصلًا يُحمَّل عند الطلب (كان مدمجًا داخل index.html) */
  try{
-  const cRes=await fetch('content/lecture-content.json?v=3.15.0',{cache:'force-cache'});
+  const cRes=await fetch('content/lecture-content.json?v=3.17.0',{cache:'force-cache'});
   if(cRes.ok){const map=await cRes.json();
    d.lectures=d.lectures.map(l=>({...l,content:l.content||map[l.id]||null}));}
  }catch(e){/* يبقى المحتوى المدمج إن وُجد */ }
@@ -455,6 +455,7 @@ async function loadData(){
 
 /* كل المحتوى من النسخة الأصلية كما رُفعت — لا ترجمة ولا تبديل لغة للمواد */
 function subjectOf(l){return DATA.subjects.find(s=>s.id===l.subject_id)||{};}
+const itemOrder=item=>item.order??item.sort_order??0;
 function englishMaterial(sid){return !!sid&&(DATA?.subjects||[]).some(s=>s.id===sid&&s.material_lang==='en');}
 const enAttr=sid=>englishMaterial(sid)?' dir="ltr" lang="en" translate="no"':'';
 /* الاسم حسب لغة الواجهة (وليس لغة ملفات المادة) */
@@ -507,14 +508,14 @@ function lectureFiles(){
  for(const id of (l.related_file_ids||[])){const f=DATA.files.find(x=>x.id===id);if(f&&!seen.has(f.id)){seen.add(f.id);out.push({f,related:true});}}
  return out;
 }
-function siblingLectures(){const l=activeLecture();return DATA.lectures.filter(x=>x.subject_id===l.subject_id&&x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));}
+function siblingLectures(){const l=activeLecture();return DATA.lectures.filter(x=>x.subject_id===l.subject_id&&x.published!==false).sort((a,b)=>itemOrder(a)-itemOrder(b));}
 function hasAtmos(){return activeLecture().content?.atmosphere===true;}
 function hasContents(){return !!contentsData();}
 
 /* ------------------------------ الشريط والقائمة ------------------------------ */
 function buildSelect(){
  const sel=$('#lectureSelect');
- const groups=DATA.subjects.slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>({s,ls:DATA.lectures.filter(l=>l.subject_id===s.id&&l.published!==false).sort((a,b)=>(a.order||0)-(b.order||0))})).filter(g=>g.ls.length);
+ const groups=DATA.subjects.slice().sort((a,b)=>itemOrder(a)-itemOrder(b)).map(s=>({s,ls:DATA.lectures.filter(l=>l.subject_id===s.id&&l.published!==false).sort((a,b)=>itemOrder(a)-itemOrder(b))})).filter(g=>g.ls.length);
  sel.innerHTML=groups.map(g=>`<optgroup label="${h(field(g.s,'name')||g.s.code)} (${h(g.s.code)})">${g.ls.map(l=>`<option value="${h(l.id)}"${l.id===activeId?' selected':''}>${h(field(l,'title'))}</option>`).join('')}</optgroup>`).join('')||`<option>${h(u('noData'))}</option>`;
 }
 function renderNav(){
@@ -557,6 +558,7 @@ function renderHero(){
 }
 function renderSummary(){
  const cards=origArr(activeLecture().content?.cards),ea=enAttr(activeLecture().subject_id);
+ const note=activeLecture().content?.summary_note||u('sumP');
  const body=cards.length?`<div class="lp-grid">${cards.map(c=>{
    const img=safeImage(c.img);
    return `<article class="card lp-card ${c.hl?'highlight':''}">
@@ -566,7 +568,7 @@ function renderSummary(){
      ${img?`<figure><img src="${h(img)}" alt="${h(c.cap||c.h||'')}" loading="lazy"><figcaption${ea}>${h(c.cap||(englishMaterial(activeLecture().subject_id)?'From the original lecture':'من محتوى المحاضرة الأصلي'))}</figcaption></figure>`:''}
    </article>`;}).join('')}</div>`:`<div class="lp-grid"><div class="card lp-card lp-empty">${h(u('sumEmpty'))}</div></div>`;
  return `<section class="lp-section" id="summary"><div class="lp-wrap">
-   <div class="lp-head"><div class="k">${h(u('sumK'))}</div><h2>${h(u('sumH2'))}</h2><p>${h(u('sumP'))}</p></div>
+   <div class="lp-head"><div class="k">${h(u('sumK'))}</div><h2>${h(u('sumH2'))}</h2><p>${h(note)}</p></div>
    ${body}
  </div></section>`;
 }
@@ -618,8 +620,9 @@ function renderExplainer(){
 function essayItems(){return activeLecture().content?.essay||[];}
 function renderEssay(){
  const items=essayItems();if(!items.length)return '';
+ const note=activeLecture().content?.essay_note||u('essP');
  return `<section class="lp-section" id="essay"><div class="lp-wrap">
-   <div class="lp-head"><div class="k">${h(u('essK'))}</div><h2>${h(u('essH2'))}</h2><p>${h(u('essP'))}</p></div>
+   <div class="lp-head"><div class="k">${h(u('essK'))}</div><h2>${h(u('essH2'))}</h2><p>${h(note)}</p></div>
    <div class="card lp-card"><ol class="essay-list" dir="ltr" lang="en">${items.map(v=>`<li>${h(v)}</li>`).join('')}</ol></div>
    <div class="lp-actions"><a class="lp-btn" href="index.html#/assistant?lecture=${h(activeId)}">${h(u('essTutor'))}</a></div>
  </div></section>`;
